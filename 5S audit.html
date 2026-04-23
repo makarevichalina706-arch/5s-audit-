@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5S Audit pracoviska</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --card: #1c1f28;
+    --border: #2a2d38;
+    --accent: #f5c842;
+    --accent2: #4af0c4;
+    --danger: #ff5f5f;
+    --text: #e8eaf0;
+    --muted: #6b7080;
+    --s1: #f5c842;
+    --s2: #4af0c4;
+    --s3: #7b8cff;
+    --s4: #ff8c61;
+    --s5: #c47bff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,200,66,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,200,66,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245,200,66,0.1);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .badge::before { content: '◆'; font-size: 8px; }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 36px;
+    overflow: hidden;
+    animation: fadeIn 0.5s ease both 0.2s;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .pillar-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.4s ease both;
+  }
+  .pillar-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pillar-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pillar-jp {
+    font-size: 18px;
+    margin-left: auto;
+    opacity: 0.2;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: slideUp 0.4s ease both;
+  }
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .q-info {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 22px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--border);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(245,200,66,0.05);
+  }
+  .option-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 22px;
+    color: var(--muted);
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .option-text { font-size: 14px; line-height: 1.5; }
+  .option.correct-reveal {
+    border-color: var(--accent2) !important;
+    background: rgba(74,240,196,0.08) !important;
+  }
+  .option.correct-reveal .option-label { color: var(--accent2); }
+  .option.wrong-reveal {
+    border-color: var(--danger) !important;
+    background: rgba(255,95,95,0.06) !important;
+    opacity: 0.6;
+  }
+  .option:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(74,240,196,0.06);
+    border: 1px solid rgba(74,240,196,0.2);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #a8f5e0;
+    display: none;
+    animation: fadeIn 0.3s ease both;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--accent2); }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0e0f13;
+  }
+  .btn-primary:hover { background: #f7d55a; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; transform: none; }
+  .score-inline {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* RESULTS */
+  .results { display: none; animation: fadeIn 0.6s ease both; }
+  .results.show { display: block; }
+
+  .score-hero {
+    text-align: center;
+    padding: 48px 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,200,66,0.12), transparent 70%);
+  }
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .score-number {
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 8px;
+  }
+  .score-max { font-size: 24px; color: var(--muted); font-weight: 300; }
+  .score-category {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+  .score-desc {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .gauge-wrap { margin: 24px auto 0; max-width: 320px; }
+  .gauge-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .gauge-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .breakdown {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .breakdown-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .pillar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .pillar-row:last-child { margin-bottom: 0; }
+  .pillar-row-name { width: 130px; font-size: 12px; flex-shrink: 0; }
+  .pillar-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .pillar-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease 0.3s;
+  }
+  .pillar-score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .recs {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .recs-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .rec-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .rec-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .restart-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #e8b830);
+    color: #0e0f13;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,200,66,0.25); }
+
+  .pc1 { background: var(--s1); } .pc2 { background: var(--s2); }
+  .pc3 { background: var(--s3); } .pc4 { background: var(--s4); } .pc5 { background: var(--s5); }
+  .tc1 { color: var(--s1); } .tc2 { color: var(--s2); }
+  .tc3 { color: var(--s3); } .tc4 { color: var(--s4); } .tc5 { color: var(--s5); }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="badge">Praktická časť · Metodológia 5S</div>
+    <h1>Audit pracoviska<br>podľa <span>5S</span></h1>
+    <p class="subtitle">Prejdite 25 otázok, ohodnoťte hypotetické pracovisko a získajte výsledné skóre podľa piatich pilierov metodológie</p>
+  </div>
+
+  <div id="quizSection">
+    <div class="progress-info">
+      <span id="progressText">Otázka 1 z 25</span>
+      <span id="scoreText">Body: 0 / 100</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:4%"></div>
+    </div>
+
+    <div class="pillar-label" id="pillarLabel">
+      <div class="pillar-dot pc1"></div>
+      <span class="pillar-name" id="pillarName">SEIRI — Triedenie</span>
+      <span class="pillar-jp" id="pillarJp">整理</span>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Otázka 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-info" id="qInfo"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+
+    <div class="nav">
+      <span class="score-inline" id="navScore">Získané: 0 b.</span>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Ďalej →</button>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="score-hero">
+      <div class="score-label">Výsledok auditu</div>
+      <div class="score-number" id="finalScore">0<span class="score-max">/100</span></div>
+      <div class="score-category" id="finalCategory">—</div>
+      <p class="score-desc" id="finalDesc"></p>
+      <div class="gauge-wrap">
+        <div class="gauge-bar"><div class="gauge-fill" id="gaugeFill" style="width:0%"></div></div>
+        <div class="gauge-ticks">
+          <span>0</span><span>40</span><span>60</span><span>75</span><span>90</span><span>100</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">Výsledky podľa pilierov 5S</div>
+      <div id="pillarBreakdown"></div>
+    </div>
+
+    <div class="recs" id="recsBlock">
+      <div class="recs-title">Odporúčania</div>
+      <div id="recsList"></div>
+    </div>
+
+    <button class="restart-btn" onclick="restart()">↺ Prejsť audit znova</button>
+  </div>
+
+</div>
+
+<script>
+const pillars = [
+  { name: 'SEIRI — Triedenie',      jp: '整理', colorClass: 'pc1', textClass: 'tc1' },
+  { name: 'SEITON — Usporiadanie',  jp: '整頓', colorClass: 'pc2', textClass: 'tc2' },
+  { name: 'SEISO — Čistota',        jp: '清掃', colorClass: 'pc3', textClass: 'tc3' },
+  { name: 'SEIKETSU — Štandardizácia', jp: '清潔', colorClass: 'pc4', textClass: 'tc4' },
+  { name: 'SHITSUKE — Disciplína',  jp: '躾',  colorClass: 'pc5', textClass: 'tc5' },
+];
+
+// correct = index of the correct option in the options array (0-based)
+const questions = [
+
+  // ── SEIRI ──
+  {
+    pillar: 0,
+    text: 'Na pracovisku sa nachádzajú nástroje, ktoré neboli používané viac ako 3 mesiace',
+    info: 'SEIRI vyžaduje odstrániť všetky nepotrebné predmety. Ak nástroj nie je používaný — zaberá miesto a prekáža.',
+    correct: 2,
+    options: [
+      { score: 1, text: 'Niekoľko kusov, približne 10–15 predmetov' },
+      { score: 0, text: 'Takých predmetov je veľmi veľa — sú všade' },
+      { score: 4, text: 'Pracovisko obsahuje iba to, čo je nevyhnutné' },
+      { score: 2, text: 'Iba jednotlivé kusy, 2–3 predmety' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — podľa SEIRI sa na pracovisku smú nachádzať IBA predmety potrebné pre aktuálnu prácu. Všetko ostatné sa odstraňuje alebo označuje červenou menovkou (Red Tag).'
+  },
+  {
+    pillar: 0,
+    text: 'Nefunkčné nástroje (pokazené, opotrebované) sú uložené spolu s funkčnými',
+    info: 'Miešanie funkčných a nefunkčných nástrojov je typickým porušením prvého piliera 5S.',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Nefunkčné nástroje sú včas likvidované' },
+      { score: 0, text: 'Áno, všetko pomiešané — nedá sa rozlíšiť' },
+      { score: 2, text: 'Nefunkčné nástroje sú oddelené, ale nie zlikvidované' },
+      { score: 1, text: 'Väčšina pomiešaná, ale časť je označená' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — pokazené nástroje musia byť okamžite vyradené z pracoviska. Ich prítomnosť spôsobuje zmätok a ohrozuje bezpečnosť.'
+  },
+  {
+    pillar: 0,
+    text: 'Dokumentácia a technické výkresy na pracovisku',
+    info: 'Nadbytočná dokumentácia je tiež porušením SEIRI. Na pracovisku smú byť len aktuálne dokumenty.',
+    correct: 1,
+    options: [
+      { score: 0, text: 'Chaotické stohy papierov, zastarané aj aktuálne dohromady' },
+      { score: 4, text: 'Iba aktuálne dokumenty, ostatné sú odložené' },
+      { score: 1, text: 'Veľa dokumentov, niektoré zjavne zastarané' },
+      { score: 2, text: 'Prevažne aktuálne, ale niektoré nadbytočné' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — dokumentácia sa pravidelne reviduje. Zastarané verzie sa okamžite vyraďujú, aby sa predišlo chybám vo výrobe.'
+  },
+  {
+    pillar: 0,
+    text: 'Zásoby materiálov a dielov na pracovisku',
+    info: 'Nadmerné zásoby sú formou muda (plytvania). SEIRI predpokladá uchovávanie len minimálne potrebného množstva.',
+    correct: 3,
+    options: [
+      { score: 0, text: 'Obrovské zásoby, zaberajú všetok voľný priestor' },
+      { score: 2, text: 'Mierne zásoby, mierne zaberajú priestor' },
+      { score: 1, text: 'Viditeľné zásoby, prekážajú pri práci' },
+      { score: 4, text: 'Zásoby sú prísne normované, len nevyhnutné množstvo' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — princíp „práve včas" (JIT) predpokladá minimálne zásoby. Prebytok materiálov skrýva problémy a vytvára chaos.'
+  },
+  {
+    pillar: 0,
+    text: 'Uplatňuje sa systém „červených menoviek" (Red Tag) na identifikáciu nepotrebných predmetov?',
+    info: 'Red Tag je štandardný nástroj SEIRI. Predmety s červenou menovkou tím posúdi a zlikviduje alebo premiestnenie.',
+    correct: 2,
+    options: [
+      { score: 1, text: 'Počuli sme o tom, ale nepoužívame' },
+      { score: 0, text: 'Nie, o niečom takom sme nepočuli' },
+      { score: 4, text: 'Pravidelná prax, existuje vyhradená zóna Red Tag' },
+      { score: 2, text: 'Použilo sa raz, nie systematicky' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — zóna Red Tag umožňuje tímu spoločne rozhodovať o osude predmetov. Formalizuje proces triedenia a robí ho objektívnym.'
+  },
+
+  // ── SEITON ──
+  {
+    pillar: 1,
+    text: 'Každý nástroj má označené, jemu vyhradené miesto',
+    info: '„Miesto pre každú vec a každá vec na svojom mieste" — kľúčový princíp SEITON.',
+    correct: 1,
+    options: [
+      { score: 0, text: 'Nástroje sú uložené ľubovoľne, miesta nie sú označené' },
+      { score: 4, text: '100 % nástrojov má označené miesto s tieňom alebo kontúrou' },
+      { score: 1, text: 'Existujú približné zóny, ale bez jasného označenia' },
+      { score: 2, text: 'Väčšina má miesto, ale nie všetky' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — tieň alebo kontúra nástroja (shadow board) umožňuje okamžite vidieť, čo chýba. Znižuje čas hľadania na nulu.'
+  },
+  {
+    pillar: 1,
+    text: 'Čas potrebný na nájdenie požadovaného nástroja',
+    info: 'Výskumy ukazujú, že pracovníci bez 5S strávia 15–25 minút zmeny hľadaním nástrojov.',
+    correct: 3,
+    options: [
+      { score: 0, text: 'Viac ako 10 minút — musíme dlho hľadať' },
+      { score: 2, text: '1–5 minút' },
+      { score: 1, text: '5–10 minút v priemere' },
+      { score: 4, text: 'Menej ako 30 sekúnd — všetko je viditeľné a popísané' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — cieľ SEITON: akýkoľvek nástroj vziať a vrátiť za 30 sekúnd. Pri 10 pracovníkoch a 3 zmenách to šetrí stovky hodín mesačne.'
+  },
+  {
+    pillar: 1,
+    text: 'Označenie podlahy a pracovných zón farebnými líniami',
+    info: 'Vizuálne označenie podlahy je štandardná prax SEITON. Farby majú štandardný význam (žltá — priechody, červená — nebezpečenstvo, modrá — materiál).',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Všetky zóny sú jasne označené, farby sú štandardizované' },
+      { score: 2, text: 'Hlavné zóny sú označené, ale nie všetky' },
+      { score: 0, text: 'Žiadne označenie neexistuje' },
+      { score: 1, text: 'Čiastočné označenie, nekonzistentné' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — označenie podlahy vytvára vizuálny poriadok, ktorý sa dodržiava automaticky. Nový pracovník hneď vie, kam čo uložiť.'
+  },
+  {
+    pillar: 1,
+    text: 'Uloženie najčastejšie používaných nástrojov',
+    info: 'SEITON vyžaduje umiestniť najčastejšie používané nástroje čo najbližšie k pracovisku (ergonómia).',
+    correct: 2,
+    options: [
+      { score: 1, text: 'Približne, ale nie optimalizované' },
+      { score: 0, text: 'Chaoticky, časté nástroje môžu byť ďaleko' },
+      { score: 4, text: 'Optimalizované podľa frekvencie použitia, analýza bola vykonaná' },
+      { score: 2, text: 'Väčšina často používaných je nablízku' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — ABC analýza frekvencie použitia určuje optimálne umiestnenie. Znižuje zbytočné pohyby — jeden z druhov muda.'
+  },
+  {
+    pillar: 1,
+    text: 'Popisky a vizuálne ukazovatele (etikety, šípky, čísla)',
+    info: 'Vizuálne riadenie znamená, že akákoľvek osoba, aj nová, nájde to, čo potrebuje, za sekundy bez pomoci kolegov.',
+    correct: 3,
+    options: [
+      { score: 2, text: 'Hlavné miesta sú popísané' },
+      { score: 0, text: 'Etikety nikde nie sú' },
+      { score: 1, text: 'Niekoľko nálepiek, nesystematicky' },
+      { score: 4, text: 'Kompletný systém etikiet, jednotný štýl, všetko popísané' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — systém vizuálneho riadenia musí byť natoľko jasný, že nový pracovník v prvý deň nič nezamení a nič nestratí.'
+  },
+
+  // ── SEISO ──
+  {
+    pillar: 2,
+    text: 'Celkový stav čistoty pracoviska počas zmeny',
+    info: 'SEISO nie je len upratovanie, ale aj odhaľovanie zdrojov znečistenia na ich odstránenie.',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Nepretržitá čistota, upratovanie je súčasťou pracovného procesu' },
+      { score: 1, text: 'Upratuje sa iba na konci zmeny, počas dňa je nečisto' },
+      { score: 2, text: 'Pravidelné upratovanie, ale sú problémové zóny' },
+      { score: 0, text: 'Špina, triesky, olej — všade, nikto neupratuje' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — upratovanie v 5S je inšpekcia. Počas čistenia sa odhaľujú úniky, vibrácie, poruchy. „Čistiť znamená kontrolovať".'
+  },
+  {
+    pillar: 2,
+    text: 'Stav zariadení (strojov, nástrojov)',
+    info: 'Čisté zariadenie umožňuje okamžite vidieť úniky oleja, trhliny, poruchy — skôr, ako spôsobia haváriu.',
+    correct: 3,
+    options: [
+      { score: 1, text: 'Čistí sa zriedka, stopy znečistenia sú viditeľné' },
+      { score: 0, text: 'Olej, špina, triesky — zariadenie sa nečistí' },
+      { score: 2, text: 'Relatívne čisté, ale nie ideálne' },
+      { score: 4, text: 'Zariadenie žiari, pravidelné čistenie je zdokumentované' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — v Toyote hovoria: „Ak vidíte škvrnu oleja — to nie je problém upratovania, to je problém inžinierstva". Čistota odhaľuje zdroj.'
+  },
+  {
+    pillar: 2,
+    text: 'Harmonogram a štandard upratovania pracoviska',
+    info: 'SEISO vyžaduje nielen upratovať, ale robiť to podľa štandardu: kto, čo, kedy a čím upratuje.',
+    correct: 1,
+    options: [
+      { score: 0, text: 'Žiadny harmonogram, upratuje kto chce a kedy chce' },
+      { score: 4, text: 'Podrobný štandard upratovania so zodpovednými osobami a check-listom' },
+      { score: 1, text: 'Neformálna dohoda, nie vždy sa dodržiava' },
+      { score: 2, text: 'Je rozvrh, ale bez štandardu kvality' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — štandard upratovania (cleaning standard) opisuje: kto upratuje, ako často, akými prostriedkami a ako vyzerá výsledok. Eliminuje spory.'
+  },
+  {
+    pillar: 2,
+    text: 'Odhaľovanie a odstraňovanie zdrojov znečistenia',
+    info: 'Boj so symptómami (umývať podlahu) bez odstránenia príčin (zatvoriť únik) — to nie je 5S. Skutočný SEISO odstraňuje zdroj.',
+    correct: 2,
+    options: [
+      { score: 2, text: 'Časť zdrojov bola odstránená' },
+      { score: 1, text: 'Niekedy si to všimnú, ale systematicky neodstraňujú' },
+      { score: 4, text: 'Systematické hľadanie a odstraňovanie koreňových príčin znečistenia' },
+      { score: 0, text: 'Zdroje sa nehľadajú, jednoducho upratujú znova a znova' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — v 5S sa používa analýza „5 Prečo" na hľadanie koreňovej príčiny. Odstránením zdroja vyriešite problém natrvalo.'
+  },
+  {
+    pillar: 2,
+    text: 'Stav podláh, stien a osvetlenia v pracovnej zóne',
+    info: 'Znečistené podlahy a steny znižujú viditeľnosť defektov. Osvetlenie je kľúčovým prvkom bezpečného pracovného prostredia.',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Ideálny stav, pravidelne sa kontroluje a udržiava' },
+      { score: 2, text: 'Celkovo čisto, ojedinelé nedostatky' },
+      { score: 0, text: 'Podlahy šmykľavé, osvetlenie slabé, steny znečistené' },
+      { score: 1, text: 'Uspokojivo, ale sú viditeľné problémy' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — dobré osvetlenie a čisté povrchy umožňujú okamžite odhaliť padnutý diel, kaluž oleja alebo defekt výrobku. To je bezpečnosť.'
+  },
+
+  // ── SEIKETSU ──
+  {
+    pillar: 3,
+    text: 'Štandardy 5S sú zdokumentované a dostupné pracovníkom',
+    info: 'SEIKETSU — štandardizácia troch predchádzajúcich S. Bez dokumentov existujú štandardy len v hlavách a strácajú sa pri výmene personálu.',
+    correct: 3,
+    options: [
+      { score: 1, text: 'Existujú hrubé záznamy, ale nie sú formalizované' },
+      { score: 2, text: 'Hlavné štandardy sú zdokumentované' },
+      { score: 0, text: 'Žiadne dokumenty nie sú, všetko „spamäti"' },
+      { score: 4, text: 'Kompletná dokumentácia, SOP s fotografiami, dostupná všetkým' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — štandardné operačné postupy (SOP) s fotografiami „ideálneho stavu" eliminujú subjektivitu. Pracovník porovnáva realitu s fotografiou.'
+  },
+  {
+    pillar: 3,
+    text: 'Vizuálne štandardy (foto „ideálneho pracoviska") sú umiestnené vo výrobe',
+    info: 'Fotografia ideálneho stavu pracoviska je silným nástrojom SEIKETSU. Robí štandard názorným.',
+    correct: 2,
+    options: [
+      { score: 0, text: 'Nič podobné neexistuje' },
+      { score: 1, text: 'Existuje v dokumentoch, ale nie vo výrobe' },
+      { score: 4, text: 'Pri každom pracovisku — fotografia ideálneho stavu' },
+      { score: 2, text: 'Na niektorých pracoviskách je' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — fotografia 30×40 cm, laminovaná, pri každom stroji. Pracovník môže kedykoľvek porovnať svoje pracovisko s etalónom.'
+  },
+  {
+    pillar: 3,
+    text: 'Jednotnosť systémov označovania a organizácie v celej dielni',
+    info: 'Štandardizácia znamená, že pravidlá sú rovnaké všade — nielen na jednom pracovisku.',
+    correct: 1,
+    options: [
+      { score: 2, text: 'Väčšinou jednotné, ale sú výnimky' },
+      { score: 4, text: '100 % jednotnosť: farby, písma, rozmery sú štandardizované' },
+      { score: 1, text: 'Existujú podobné prístupy, ale nie jednotné' },
+      { score: 0, text: 'Každý robí po svojom, úplný chaos' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — jednotný vizuálny jazyk umožňuje každému pracovníkovi pochopiť systém na akomkoľvek pracovisku. Uľahčuje školenie a rotáciu personálu.'
+  },
+  {
+    pillar: 3,
+    text: 'Check-list auditu 5S sa používa pravidelne',
+    info: 'Audit check-list je nástrojom SEIKETSU na udržiavanie štandardu. Bez pravidelných kontrol štandardy degradujú.',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Týždenné audity s úplným check-listom, výsledky sú dokumentované' },
+      { score: 2, text: 'Používa sa, ale nie podľa všetkých bodov' },
+      { score: 0, text: 'Žiadny check-list neexistuje' },
+      { score: 1, text: 'Existuje, ale používa sa zriedka a nepravidelne' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — štruktúra auditov: denne (5 min, majster), týždenne (30 min, líder 5S), mesačne (2 hod, tím). To je systém, nie jednorazová akcia.'
+  },
+  {
+    pillar: 3,
+    text: 'Výsledky auditov sú vizualizované a dostupné všetkým pracovníkom',
+    info: 'Otvorenosť výsledkov vytvára zdravú súťaž medzi pracoviskami a motivuje k zlepšeniam.',
+    correct: 3,
+    options: [
+      { score: 1, text: 'Zaznamenávajú sa, ale nikomu sa neukazujú' },
+      { score: 0, text: 'Výsledky sa nezaznamenávajú alebo sú skryté' },
+      { score: 2, text: 'Dostupné manažérom, nie pracovníkom' },
+      { score: 4, text: 'Tabuľa s grafmi dynamiky na viditeľnom mieste v celej dielni' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — verejná tabuľa s výsledkami auditov vytvára transparentnosť a podporuje tímového ducha. „Pracovisko mesiaca" s prémiou posilňuje motiváciu.'
+  },
+
+  // ── SHITSUKE ──
+  {
+    pillar: 4,
+    text: 'Dodržiavanie štandardov 5S pracovníkmi bez pripomínania vedením',
+    info: 'SHITSUKE — sebakontrola. Pracovníci dodržiavajú štandardy nie preto, že ich sledujú, ale preto, že sa to stalo zvykom.',
+    correct: 2,
+    options: [
+      { score: 0, text: 'Len pri kontrolách, bez nich — návrat k starým zvykom' },
+      { score: 1, text: 'Väčšina porušuje bez dohľadu' },
+      { score: 4, text: 'Štandardy sa dodržiavajú automaticky, je to kultúra' },
+      { score: 2, text: 'Časť pracovníkov dodržiava samostatne' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — SHITSUKE sa dosahuje nie kontrolou, ale zapojením. Keď pracovníci sami vytvárali štandardy, aj ich dodržiavajú. „Peer pressure" je silnejší ako dohľad.'
+  },
+  {
+    pillar: 4,
+    text: 'Účasť pracovníkov na tvorbe a zlepšovaní štandardov 5S',
+    info: 'Zapojenie je kľúčom k udržateľnosti 5S. Pracovníci, ktorí sa podieľajú na tvorbe štandardov, cítia k nim „vlastníctvo".',
+    correct: 0,
+    options: [
+      { score: 4, text: 'Všetci pracovníci sa aktívne zapájajú, existuje systém návrhov (Kaizen)' },
+      { score: 2, text: 'Existujú jednotliví lídri 5S z radov pracovníkov' },
+      { score: 0, text: 'Pracovníkov sa nepýtajú, všetko prichádza zhora' },
+      { score: 1, text: 'Niekedy sa konzultuje, ale zriedka' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — systém Kaizen návrhov umožňuje každému pracovníkovi navrhovať zlepšenia. Vytvára kultúru neustáleho zlepšovania zdola nahor.'
+  },
+  {
+    pillar: 4,
+    text: 'Školenie nových pracovníkov o princípoch 5S pri nástupe do práce',
+    info: 'SHITSUKE vyžaduje, aby každý nový pracovník od prvého dňa rozumel a prijímal kultúru 5S.',
+    correct: 1,
+    options: [
+      { score: 2, text: 'Základné školenie, ale nie hĺbkové' },
+      { score: 4, text: 'Povinné 4-hodinové školenie 5S v prvom týždni' },
+      { score: 0, text: 'Žiadne školenie 5S pri nástupe nie je' },
+      { score: 1, text: 'Krátka zmienka, nie systematicky' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — úvodné školenie 5S (4 hodiny) zahŕňa históriu a filozofiu, praktickú ukážku, úlohu každého v systéme. Je to investícia do kultúry.'
+  },
+  {
+    pillar: 4,
+    text: 'Reakcia tímu na odchýlky od štandardov 5S',
+    info: 'V zrelej kultúre 5S kolegovia sami opravujú porušenia — nie zo strachu, ale zo spoločného pochopenia hodnoty poriadku.',
+    correct: 3,
+    options: [
+      { score: 2, text: 'Majster reaguje, kolegovia — zriedka' },
+      { score: 0, text: 'Nikto nereaguje, porušenia sa ignorujú' },
+      { score: 1, text: 'Iba vedúci niekedy robia poznámky' },
+      { score: 4, text: 'Vzájomná kontrola v tíme, kolegovia si navzájom pomáhajú' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — vzájomné audity (peer audits) medzi oddeleniami sú najlepším nástrojom na udržiavanie kultúry. „Sme všetci v jednej lodi" je dôležitejšie ako pokuty.'
+  },
+  {
+    pillar: 4,
+    text: 'Podpora systému 5S zo strany vedenia (Gemba Walk)',
+    info: 'Bez viditeľnej podpory top manažmentu je 5S odsúdený na neúspech. Výskumy ukazujú: 73 % neúspechov 5S — kvôli strate záujmu vedenia.',
+    correct: 2,
+    options: [
+      { score: 0, text: 'Vedenie nenavštevuje výrobu, 5S je „ich starosť"' },
+      { score: 1, text: 'Zriedkavé návštevy, formálny záujem' },
+      { score: 4, text: 'Týždenný Gemba Walk, vedenie si váži a presadzuje 5S' },
+      { score: 2, text: 'Mesačné obchôdzky, mierne zapojenie' },
+    ],
+    explanation: '<strong>Správna odpoveď: 4 body</strong> — Gemba Walk („choď tam, kde sa práca deje") ukazuje pracovníkom, že vedenie si váži ich úsilie. Riaditeľ, ktorý osobne uberá odpadky, mení kultúru navždy.'
+  },
+];
+
+const labels = ['A', 'B', 'C', 'D'];
+
+let current = 0;
+let answers = new Array(25).fill(null);
+let totalScore = 0;
+
+function getPillarScores() {
+  const scores = [0,0,0,0,0];
+  for (let i = 0; i < 25; i++) {
+    if (answers[i] !== null) scores[Math.floor(i/5)] += answers[i];
+  }
+  return scores;
+}
+
+function render() {
+  const q = questions[current];
+  const p = pillars[q.pillar];
+
+  document.getElementById('progressText').textContent = `Otázka ${current+1} z 25`;
+  document.getElementById('scoreText').textContent = `Body: ${totalScore} / 100`;
+  document.getElementById('progressFill').style.width = `${(current/25)*100}%`;
+  document.getElementById('navScore').textContent = `Získané: ${totalScore} b.`;
+
+  const dot = document.querySelector('.pillar-dot');
+  dot.className = 'pillar-dot ' + p.colorClass;
+  document.getElementById('pillarName').textContent = p.name;
+  document.getElementById('pillarJp').textContent = p.jp;
+
+  document.getElementById('qNumber').textContent = `Otázka ${String(current+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qInfo').textContent = q.info;
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('explanation').innerHTML = '';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+
+  q.options.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span class="option-text">${o.text}</span>`;
+    btn.onclick = () => selectAnswer(i, o.score);
+
+    if (answers[current] !== null) {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct-reveal');
+      else if (answers[current] === o.score && i !== q.correct) btn.classList.add('wrong-reveal');
+    }
+    opts.appendChild(btn);
+  });
+
+  if (answers[current] !== null) {
+    document.getElementById('explanation').className = 'explanation show';
+    document.getElementById('explanation').innerHTML = q.explanation;
+    document.getElementById('nextBtn').disabled = false;
+  } else {
+    document.getElementById('nextBtn').disabled = true;
+  }
+
+  document.getElementById('nextBtn').textContent = current < 24 ? 'Ďalej →' : 'Ukončiť audit';
+
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideUp 0.35s ease both';
+}
+
+function selectAnswer(idx, score) {
+  if (answers[current] !== null) return;
+  answers[current] = score;
+  totalScore += score;
+
+  const q = questions[current];
+  const opts = document.getElementById('options');
+  opts.querySelectorAll('.option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct-reveal');
+    else if (i === idx && idx !== q.correct) btn.classList.add('wrong-reveal');
+  });
+
+  document.getElementById('explanation').className = 'explanation show';
+  document.getElementById('explanation').innerHTML = q.explanation;
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('scoreText').textContent = `Body: ${totalScore} / 100`;
+  document.getElementById('navScore').textContent = `Získané: ${totalScore} b.`;
+}
+
+function nextQuestion() {
+  if (current < 24) {
+    current++;
+    render();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizSection').style.display = 'none';
+  const res = document.getElementById('results');
+  res.classList.add('show');
+
+  const s = totalScore;
+  document.getElementById('finalScore').innerHTML = `${s}<span class="score-max">/100</span>`;
+
+  let cat, desc, color;
+  if (s >= 90)      { cat='🏆 Excelentné';    desc='Vzorové pracovisko! Systém 5S je plne implementovaný a udržiavaný. Tieto skúsenosti možno preniesť na ďalšie podniky.'; color='#f5c842'; }
+  else if (s >= 75) { cat='✅ Veľmi dobré';   desc='Veľmi dobrá úroveň. 5S funguje, existuje kultúra poriadku. Zamerajte sa na odstránenie zostávajúcich slabých miest.'; color='#4af0c4'; }
+  else if (s >= 60) { cat='👍 Dobré';          desc='Základná úroveň 5S bola dosiahnutá. Existujú systémové prvky, ale je potrebné posilniť štandardizáciu a disciplínu.'; color='#7b8cff'; }
+  else if (s >= 40) { cat='⚠️ Slabé';          desc='5S je realizovaný čiastočne. Je potrebná vážna práca na systéme. Odporúča sa začať pilotným projektom na jednom pracovisku.'; color='#ff8c61'; }
+  else              { cat='🚨 Veľmi slabé';    desc='5S prakticky neexistuje. Vysoké straty času a zdrojov. Je potrebná okamžitá reštrukturalizácia s tímom.'; color='#ff5f5f'; }
+
+  document.getElementById('finalCategory').textContent = cat;
+  document.getElementById('finalCategory').style.color = color;
+  document.getElementById('finalDesc').textContent = desc;
+
+  const gauge = document.getElementById('gaugeFill');
+  gauge.style.background = `linear-gradient(90deg, ${color}, ${color}aa)`;
+  setTimeout(() => { gauge.style.width = s + '%'; }, 100);
+
+  const ps = getPillarScores();
+  const bd = document.getElementById('pillarBreakdown');
+  bd.innerHTML = '';
+  pillars.forEach((p, i) => {
+    const pct = Math.round((ps[i]/20)*100);
+    const row = document.createElement('div');
+    row.className = 'pillar-row';
+    row.innerHTML = `
+      <span class="pillar-row-name ${p.textClass}">${p.name.split('—')[0].trim()}</span>
+      <div class="pillar-bar-bg"><div class="pillar-bar-fill ${p.colorClass}" style="width:0%"></div></div>
+      <span class="pillar-score-label ${p.textClass}">${ps[i]}/20</span>
+    `;
+    bd.appendChild(row);
+    setTimeout(() => { row.querySelector('.pillar-bar-fill').style.width = pct + '%'; }, 200 + i*100);
+  });
+
+  const recMsgs = [
+    { icon:'🗂️', text:'SEIRI: Vykonajte triedenie so systémom Red Tag. Odstráňte všetky predmety, ktoré neboli používané viac ako 30 dní. Vytvorte zónu dočasného uloženia na posúdenie.' },
+    { icon:'📍', text:'SEITON: Zaveďte tieňové tabule (shadow boards) pre nástroje. Označte podlahy farebnými líniami. Cieľ — nájsť akýkoľvek nástroj za 30 sekúnd.' },
+    { icon:'🧹', text:'SEISO: Vypracujte harmonogram upratovania s určenými zodpovednými osobami. Hľadajte zdroje znečistenia a odstraňujte ich, nielen dôsledky.' },
+    { icon:'📋', text:'SEIKETSU: Odfotografujte ideálny stav každého pracoviska. Vytvorte audit check-listy a vykonávajte kontroly týždenne.' },
+    { icon:'🎓', text:'SHITSUKE: Zaveďte povinné 4-hodinové školenie 5S pre nových pracovníkov. Spustite systém Kaizen návrhov s materiálnym odmeňovaním.' },
+  ];
+  const recs = [];
+  ps.forEach((score, i) => { if (score < 12) recs.push(recMsgs[i]); });
+  if (recs.length === 0) recs.push({ icon:'⭐', text:'Vynikajúci výsledok! Pokračujte v zdokonaľovaní systému. Zvážte implementáciu ďalšej úrovne — TPM alebo Kanban.' });
+
+  document.getElementById('recsList').innerHTML = recs.map(r =>
+    `<div class="rec-item"><span class="rec-icon">${r.icon}</span><span>${r.text}</span></div>`
+  ).join('');
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(25).fill(null);
+  totalScore = 0;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('quizSection').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
